@@ -86,15 +86,17 @@
     .back-link { display: inline-block; margin-bottom: 18px; color: var(--accent); text-decoration: none; font-size: 14px; }
     footer { margin-top: 48px; text-align: center; color: #98a0a8; font-size: 13px; }
 
-    /* 背景音乐悬浮按钮：右下角圆形 */
+    /* 背景音乐悬浮按钮：右下角圆形，渐变 + 白色几何图标 */
     .music-btn {
-      position: fixed; right: 16px; bottom: 24px; z-index: 999;
-      width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
-      background: rgba(31, 35, 41, .85); color: #fff; font-size: 22px;
+      position: fixed; right: 18px; bottom: 24px; z-index: 999;
+      width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+      cursor: pointer; background: linear-gradient(135deg, #3b6ef5, #7a5cf0); color: #fff;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,.25);
-}
-    .music-btn.playing { background: var(--accent); }
+box-shadow: 0 6px 18px rgba(59,110,245,.4);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .music-btn:active { transform: scale(.94); }
+    .music-btn svg { width: 22px; height: 22px; fill: #fff; display: block; }
   </style>
 </head>
 <body>
@@ -114,8 +116,8 @@
       headerImage: '',
       // 背景音乐：url 填 mp3/m4a 直链（留空 '' 则不显示播放器）；title 显示在按钮旁（本主题用图标即可）
       music: {
-        url: "https://aka.doubaocdn.com/s/R8acptEPV9",
-        title: '音乐'
+        url: 'https://aka.doubaocdn.com/s/R8acptEPV9',
+        title: '背景音乐'
       }
     };
 
@@ -123,10 +125,10 @@
     // 文章列表
     // ------------------------------------------------------------
     // 【图床链接填这里】每一条里的 "screenshots" 就是截图，列表外面显示前两张、详情页显示全部。
-    // 写法：链接必须是能直接打开图片的直链（结尾一般是 .jpg / .png / .webp / .gif），
+// 写法：链接必须是能直接打开图片的直链（结尾一般是 .jpg / .png / .webp / .gif），
     //       多个链接用英文逗号分开，每个链接都用英文双引号包起来。
     //   例： "screenshots": ["https://xxx.com/a.jpg", "https://xxx.com/b.webp"],
-// 不想放图就写： "screenshots": [],
+    // 不想放图就写： "screenshots": [],
     // ============================================================
     var articles = [
       {
@@ -153,14 +155,14 @@
         "views": 12,
         "intro": "这里写一句话简介，显示在标题下方。",
         "tags": ["标签一", "标签二"],
-        "appName": "示例应用",
+"appName": "示例应用",
         "version": "1.0.0",
         "size": "20.00M",
         "desc": ["这里写版本说明、更新内容。"],
         "screenshots": [],
         "download": "",
         "note": "请勿相信任何广告和第三方引导"
-},
+      },
       {
         "id": 3,
         "title": "示例资源 03",
@@ -192,7 +194,7 @@
         "screenshots": [],
         "download": "",
         "note": "请勿相信任何广告和第三方引导"
-      },
+},
       {
         "id": 5,
         "title": "示例资源 05",
@@ -201,7 +203,7 @@
         "views": 15,
         "intro": "这里写一句话简介，显示在标题下方。",
         "tags": ["标签一", "标签二"],
-"appName": "示例应用",
+        "appName": "示例应用",
         "version": "1.0.0",
         "size": "20.00M",
         "desc": ["这里写版本说明、更新内容。"],
@@ -233,13 +235,13 @@
     function el(tag, className, text) {
       var node = document.createElement(tag);
       if (className) node.className = className;
-      if (text != null) node.textContent = text;
+if (text != null) node.textContent = text;
       return node;
     }
 
     function findById(id) {
       for (var i = 0; i < articles.length; i++) { if (articles[i].id === id) return articles[i]; }
-return null;
+      return null;
     }
 
     // 统一造图片：加载失败就把破图删掉，避免占位块难看
@@ -268,14 +270,13 @@ return null;
     function renderList() {
       currentId = null;
       app.textContent = '';
-
-      var header = el('header', 'header');
+var header = el('header', 'header');
       if (SITE.headerImage) {
         header.classList.add('has-bg');
         header.style.backgroundImage = 'url("' + SITE.headerImage + '")';
       }
       header.appendChild(el('h1', '', SITE.title));
-header.appendChild(el('p', 'desc', SITE.desc));
+      header.appendChild(el('p', 'desc', SITE.desc));
       header.appendChild(el('div', 'meta', '共 ' + articles.length + ' 篇文章 · ' + SITE.categories.length + ' 个分类'));
       app.appendChild(header);
 
@@ -294,14 +295,14 @@ header.appendChild(el('p', 'desc', SITE.desc));
       app.appendChild(catWrap);
 
       var head = el('div', 'list-head');
-      head.appendChild(el('h2', '', '最新发布'));
+head.appendChild(el('h2', '', '最新发布'));
       head.appendChild(el('span', 'more', '查看全部 →'));
       app.appendChild(head);
 
       var list = el('div', 'article-list');
       if (!articles.length) {
         list.appendChild(el('div', 'empty', '暂无资源，稍后再来看看'));
-} else {
+      } else {
         articles.forEach(function (item) {
           var card = el('article', 'article-card');
           card.appendChild(el('h3', '', item.title));
@@ -319,12 +320,12 @@ header.appendChild(el('p', 'desc', SITE.desc));
           foot.appendChild(el('span', '', '分类：' + item.category));
           foot.appendChild(el('span', '', item.date || ''));
           foot.appendChild(el('span', '', '阅读 (' + (item.views || 0) + ')'));
-          foot.appendChild(el('span', '', item.appName));
+foot.appendChild(el('span', '', item.appName));
           card.appendChild(foot);
           card.addEventListener('click', function () { renderDetail(item.id); });
           list.appendChild(card);
         });
-}
+      }
       app.appendChild(list);
       app.appendChild(el('footer', '', '© 2026 少韵辰分享站 · 仅供学习交流'));
     }
@@ -349,12 +350,12 @@ header.appendChild(el('p', 'desc', SITE.desc));
       app.appendChild(crumb);
 
       app.appendChild(el('h1', 'detail-title', item.title));
-
-      var meta = el('div', 'detail-meta');
+var meta = el('div', 'detail-meta');
       meta.appendChild(el('span', '', item.date || ''));
       meta.appendChild(el('span', '', '阅读 (' + (item.views || 0) + ')'));
       app.appendChild(meta);
-if (item.intro) app.appendChild(el('p', 'detail-intro', item.intro));
+
+      if (item.intro) app.appendChild(el('p', 'detail-intro', item.intro));
 
       if (item.tags && item.tags.length) {
         var tags = el('div', 'tags');
@@ -371,14 +372,14 @@ if (item.intro) app.appendChild(el('p', 'detail-intro', item.intro));
         descBox.appendChild(el('div', 'label', '说明：'));
         var dl = el('div', 'desc-list');
         item.desc.forEach(function (d) { dl.appendChild(el('div', '', d)); });
-        descBox.appendChild(dl);
+descBox.appendChild(dl);
         info.appendChild(descBox);
       }
       app.appendChild(info);
 
       // 详情页截图：全部显示
       if (item.screenshots && item.screenshots.length) {
-var shots = el('div', 'shots');
+        var shots = el('div', 'shots');
         item.screenshots.forEach(function (src) { shots.appendChild(makeImg(src, item.appName || '')); });
         app.appendChild(shots);
       }
@@ -399,12 +400,12 @@ var shots = el('div', 'shots');
         btn.rel = 'noopener';
         btn.textContent = '⬇ 点我下载';
         actions.appendChild(btn);
-      } else {
+} else {
         actions.appendChild(el('span', 'btn-download', '⬇ 点我下载'));
       }
       dlCard.appendChild(actions);
       if (item.note) dlCard.appendChild(el('div', 'download-note', item.note));
-app.appendChild(dlCard);
+      app.appendChild(dlCard);
 
       var idx = articles.indexOf(item);
       var pager = el('div', 'pager');
@@ -425,14 +426,14 @@ app.appendChild(dlCard);
         pager.appendChild(nextA);
       } else {
         pager.appendChild(el('span', 'disabled', '下一篇 →'));
-      }
+}
       app.appendChild(pager);
 
       app.appendChild(el('footer', '', '© 2026 少韵辰分享站 · 仅供学习交流'));
     }
 
     // ============================================================
-// 背景音乐播放器（单例，逻辑容错）
+    // 背景音乐播放器（单例，逻辑容错）
     // - 没填音乐地址：不创建播放器
     // - 浏览器禁止未交互自动播放：首次点击/触摸页面后再尝试播放，失败不报错
     // - 音频加载出错：隐藏按钮
@@ -448,13 +449,16 @@ app.appendChild(dlCard);
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'music-btn';
-      btn.textContent = '🎵';
       btn.setAttribute('aria-label', SITE.music.title || '背景音乐');
 
-      function syncIcon() {
-        btn.textContent = audio.paused ? '🎵' : '⏸';
+      // 白色几何图标：三角播放（未播放）/ 双竖条暂停（播放中）
+      var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg>';
+      var ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+function syncIcon() {
+        btn.innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE;
         btn.classList.toggle('playing', !audio.paused);
       }
+      syncIcon();
 
       btn.addEventListener('click', function () {
         if (audio.paused) {
