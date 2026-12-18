@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<!-- 版本 3.0：首页列表出图（健壮写法）+ 详情页出图 + 背景音乐播放器 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="少韵辰工具库，专注分享免费工具与资料">
+  <title>少韵辰工具库</title>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #ffffff; --text: #1f2329; --sub: #646a73;
+      --line: #e8eaed; --accent: #3b6ef5; --radius: 16px; --gap: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft Yahei", sans-serif;
+      line-height: 1.6; padding: 24px 16px 64px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .header {
+      text-align: center; padding: 40px 16px 34px;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      border-radius: var(--radius); position: relative; overflow: hidden;
+}
+    .header.has-bg::before {
+      content: ""; position: absolute; inset: 0;
+      background: rgba(20, 24, 32, .45);
+    }
+    .header.has-bg h1, .header.has-bg .desc, .header.has-bg .meta { position: relative; z-index: 1; color: #fff; }
+    .header.has-bg .desc { color: rgba(255,255,255,.85); }
+    .header h1 { font-size: 30px; letter-spacing: 1px; margin-bottom: 12px; }
+    .header .desc { color: var(--sub); font-size: 16px; max-width: 520px; margin: 0 auto; }
+    .header .meta { margin-top: 10px; color: #98a0a8; font-size: 13px; }
+    .section-title { font-size: 20px; margin: 8px 0 16px; }
+    .category-wrap { display: flex; flex-wrap: wrap; gap: var(--gap); margin-bottom: 36px; }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      width: 116px; padding: 16px 10px 14px; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; font-size: 14px; cursor: pointer;
+      transition: background .15s, border-color .15s;
+}
+    .cat-card .icon { font-size: 28px; line-height: 1; }
+    .cat-card:hover { background: #f0f4ff; border-color: #c9d8ff; }
+    .cat-card.active { background: #eef3ff; border-color: var(--accent); color: var(--accent); }
+    .list-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+    .list-head h2 { font-size: 20px; }
+    .list-head .more { color: var(--sub); font-size: 14px; text-decoration: none; }
+    .article-list { display: grid; gap: var(--gap); }
+    .article-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; cursor: pointer; transition: border-color .15s; }
+    .article-card:hover { border-color: #c9d8ff; }
+    .article-card h3 { font-size: 19px; margin-bottom: 6px; }
+    .article-card .sub { color: var(--sub); font-size: 15px; margin-bottom: 12px; }
+    .article-card .foot { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #98a0a8; }
+    .empty { text-align: center; color: #98a0a8; padding: 40px 0; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+/* 详情页 */
+    .crumb { color: var(--sub); font-size: 14px; margin-bottom: 18px; }
+    .crumb a { color: var(--sub); text-decoration: none; }
+    .detail-title { font-size: 30px; line-height: 1.35; margin-bottom: 14px; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 16px; color: #98a0a8; font-size: 13px; margin-bottom: 18px; }
+    .detail-intro { color: var(--sub); font-size: 16px; margin-bottom: 16px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .tag { background: #f0f1f3; color: var(--sub); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+    .info-card, .download-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+    .info-row { font-size: 16px; margin-bottom: 14px; }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-row .label { color: var(--sub); }
+    .desc-list { margin-top: 6px; display: grid; gap: 8px; color: var(--text); }
+    /* 截图区：两列并排 */
+.shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    .shots img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; background: #f0f1f3; }
+    .article-card .shots { margin-bottom: 12px; }
+    .article-card .shots img { height: 110px; object-fit: cover; }
+    .download-card h3 { font-size: 19px; margin-bottom: 16px; }
+    .download-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .download-name { font-size: 17px; }
+    .badge { background: #f0f1f3; color: var(--sub); border-radius: 8px; padding: 5px 12px; font-size: 13px; }
+    .download-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .btn-download { background: #1f2329; color: #fff; border: none; border-radius: 12px; padding: 12px 22px; font-size: 16px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn-download:active { opacity: .85; }
+    .download-note { margin-top: 14px; color: #98a0a8; font-size: 13px; }
+    .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
+    .pager a, .pager .disabled { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; font-size: 14px; color: var(--text); text-decoration: none; }
+    .pager .disabled { color: #c2c7cc; }
+    .back-link { display: inline-block; margin-bottom: 18px; color: var(--accent); text-decoration: none; font-size: 14px; }
+    footer { margin-top: 48px; text-align: center; color: #98a0a8; font-size: 13px; }
+
+    /* 背景音乐悬浮按钮：右下角圆形 */
+    .music-btn {
+      position: fixed; right: 16px; bottom: 24px; z-index: 999;
+      width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
+      background: rgba(31, 35, 41, .85); color: #fff; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+    .music-btn.playing { background: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <!-- 页面内容由 JS 渲染 -->
+  </div>
+
+  <script>
+    // ============================================================
+    // 站点配置
+    // ============================================================
+    var SITE = {
+      title: '少韵辰工具库',
+      desc: '少韵辰优质分享站，专注分享免费工具与资料',
+      categories: ['资源'],
+      // 顶部横幅背景图：填公开可直接打开的图片链接；留空 '' 用纯色背景
+      headerImage: '',
+      // 背景音乐：url 填 mp3/m4a 直链（留空 '' 则不显示播放器）；title 显示在按钮旁（本主题用图标即可）
+      music: {
+        url: '',
+        title: '背景音乐'
+      }
+    };
+
+    // ============================================================
+    // 文章列表
+    // ------------------------------------------------------------
+    // 【图床链接填这里】每一条里的 "screenshots" 就是截图，列表外面显示前两张、详情页显示全部。
+    // 写法：链接必须是能直接打开图片的直链（结尾一般是 .jpg / .png / .webp / .gif），
+    //       多个链接用英文逗号分开，每个链接都用英文双引号包起来。
+    //   例： "screenshots": ["https://xxx.com/a.jpg", "https://xxx.com/b.webp"],
+// 不想放图就写： "screenshots": [],
+    // ============================================================
+    var articles = [
+      {
+        "id": 1,
+        "title": "示例资源 01（带截图演示）",
+        "category": "资源",
+        "date": "2026/12/18",
+        "views": 11,
+        "intro": "这里写一句话简介，显示在标题下方。这条已经填了截图，打开就能看到列表出图。",
+        "tags": ["标签一", "标签二"],
+        "appName": "示例应用",
+        "version": "1.0.0",
+        "size": "20.00M",
+        "desc": ["这里写版本说明、更新内容。", "多条说明可以分行填写。"],
+        "screenshots": ["https://picui.ogmua.cn/s1/2026/12/18/6b24433a7bc48.webp"],
+        "download": "",
+        "note": "请勿相信任何广告和第三方引导"
+      },
+      {
+        "id": 2,
+        "title": "示例资源 02",
+        "category": "资源",
+        "date": "2026/12/18",
+        "views": 12,
+        "intro": "这里写一句话简介，显示在标题下方。",
+        "tags": ["标签一", "标签二"],
+        "appName": "示例应用",
+        "version": "1.0.0",
+        "size": "20.00M",
+        "desc": ["这里写版本说明、更新内容。"],
+        "screenshots": [],
+        "download": "",
+        "note": "请勿相信任何广告和第三方引导"
+},
+      {
+        "id": 3,
+        "title": "示例资源 03",
+        "category": "资源",
+        "date": "2026/12/18",
+        "views": 13,
+        "intro": "这里写一句话简介，显示在标题下方。",
+        "tags": ["标签一", "标签二"],
+        "appName": "示例应用",
+        "version": "1.0.0",
+        "size": "20.00M",
+        "desc": ["这里写版本说明、更新内容。"],
+        "screenshots": [],
+        "download": "",
+        "note": "请勿相信任何广告和第三方引导"
+      },
+      {
+        "id": 4,
+        "title": "示例资源 04",
+        "category": "资源",
+        "date": "2026/12/18",
+        "views": 14,
+        "intro": "这里写一句话简介，显示在标题下方。",
+        "tags": ["标签一", "标签二"],
+        "appName": "示例应用",
+        "version": "1.0.0",
+        "size": "20.00M",
+        "desc": ["这里写版本说明、更新内容。"],
+        "screenshots": [],
+        "download": "",
+        "note": "请勿相信任何广告和第三方引导"
+      },
+      {
+        "id": 5,
+        "title": "示例资源 05",
+        "category": "资源",
+        "date": "2026/12/18",
+        "views": 15,
+        "intro": "这里写一句话简介，显示在标题下方。",
+        "tags": ["标签一", "标签二"],
+"appName": "示例应用",
+        "version": "1.0.0",
+        "size": "20.00M",
+        "desc": ["这里写版本说明、更新内容。"],
+        "screenshots": [],
+        "download": "",
+        "note": "请勿相信任何广告和第三方引导"
+      },
+      {
+        "id": 6,
+        "title": "示例资源 06",
+        "category": "资源",
+        "date": "2026/12/18",
+        "views": 16,
+        "intro": "这里写一句话简介，显示在标题下方。",
+        "tags": ["标签一", "标签二"],
+        "appName": "示例应用",
+        "version": "1.0.0",
+        "size": "20.00M",
+        "desc": ["这里写版本说明、更新内容。"],
+        "screenshots": [],
+        "download": "",
+        "note": "请勿相信任何广告和第三方引导"
+      }
+    ];
+
+    var app = document.getElementById('app');
+    var currentId = null;
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function findById(id) {
+      for (var i = 0; i < articles.length; i++) { if (articles[i].id === id) return articles[i]; }
+return null;
+    }
+
+    // 统一造图片：加载失败就把破图删掉，避免占位块难看
+    function makeImg(src, alt) {
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = alt || '';
+      img.loading = 'lazy';
+      img.onerror = function () {
+        if (this.parentNode) this.parentNode.removeChild(this);
+        // 如果容器里图片都被删光了，把空容器也删掉
+        var box = this.parentNode;
+        if (box && !box.querySelector('img')) box.parentNode && box.parentNode.removeChild(box);
+      };
+      return img;
+    }
+
+    // 取截图列表里前两张（不依赖 slice，写法更直白）
+    function firstTwo(list) {
+      var out = [];
+      if (!list) return out;
+      for (var i = 0; i < list.length && i < 2; i++) out.push(list[i]);
+      return out;
+    }
+
+    function renderList() {
+      currentId = null;
+      app.textContent = '';
+
+      var header = el('header', 'header');
+      if (SITE.headerImage) {
+        header.classList.add('has-bg');
+        header.style.backgroundImage = 'url("' + SITE.headerImage + '")';
+      }
+      header.appendChild(el('h1', '', SITE.title));
+header.appendChild(el('p', 'desc', SITE.desc));
+      header.appendChild(el('div', 'meta', '共 ' + articles.length + ' 篇文章 · ' + SITE.categories.length + ' 个分类'));
+      app.appendChild(header);
+
+      var catWrap = el('section');
+      catWrap.appendChild(el('h2', 'section-title', '内容分类'));
+      var wrap = el('div', 'category-wrap');
+      var ICONS = { '资源': '📱' };
+      SITE.categories.forEach(function (cat, i) {
+        var card = el('button', 'cat-card' + (i === 0 ? ' active' : ''));
+        card.type = 'button';
+        card.appendChild(el('span', 'icon', ICONS[cat] || '📦'));
+        card.appendChild(el('span', '', cat));
+        wrap.appendChild(card);
+      });
+      catWrap.appendChild(wrap);
+      app.appendChild(catWrap);
+
+      var head = el('div', 'list-head');
+      head.appendChild(el('h2', '', '最新发布'));
+      head.appendChild(el('span', 'more', '查看全部 →'));
+      app.appendChild(head);
+
+      var list = el('div', 'article-list');
+      if (!articles.length) {
+        list.appendChild(el('div', 'empty', '暂无资源，稍后再来看看'));
+} else {
+        articles.forEach(function (item) {
+          var card = el('article', 'article-card');
+          card.appendChild(el('h3', '', item.title));
+          card.appendChild(el('p', 'sub', item.intro || ''));
+
+          // 【首页列表截图】外面列表卡片：取前两张图并排显示
+          var imgs = firstTwo(item.screenshots);
+          if (imgs.length) {
+            var shots = el('div', 'shots');
+            imgs.forEach(function (src) { shots.appendChild(makeImg(src, item.appName || item.title)); });
+            card.appendChild(shots);
+          }
+
+          var foot = el('div', 'foot');
+          foot.appendChild(el('span', '', '分类：' + item.category));
+          foot.appendChild(el('span', '', item.date || ''));
+          foot.appendChild(el('span', '', '阅读 (' + (item.views || 0) + ')'));
+          foot.appendChild(el('span', '', item.appName));
+          card.appendChild(foot);
+          card.addEventListener('click', function () { renderDetail(item.id); });
+          list.appendChild(card);
+        });
+}
+      app.appendChild(list);
+      app.appendChild(el('footer', '', '© 2026 少韵辰分享站 · 仅供学习交流'));
+    }
+
+    function renderDetail(id) {
+      var item = findById(id);
+      if (!item) { renderList(); return; }
+      currentId = id;
+      app.textContent = '';
+
+      var back = el('a', 'back-link', '← 返回列表');
+      back.href = 'javascript:;';
+      back.addEventListener('click', renderList);
+      app.appendChild(back);
+
+      var crumb = el('div', 'crumb');
+      var home = el('a', '', '首页');
+      home.href = 'javascript:;';
+      home.addEventListener('click', renderList);
+      crumb.appendChild(home);
+      crumb.appendChild(document.createTextNode(' / ' + item.category + ' / ' + item.title));
+      app.appendChild(crumb);
+
+      app.appendChild(el('h1', 'detail-title', item.title));
+
+      var meta = el('div', 'detail-meta');
+      meta.appendChild(el('span', '', item.date || ''));
+      meta.appendChild(el('span', '', '阅读 (' + (item.views || 0) + ')'));
+      app.appendChild(meta);
+if (item.intro) app.appendChild(el('p', 'detail-intro', item.intro));
+
+      if (item.tags && item.tags.length) {
+        var tags = el('div', 'tags');
+        item.tags.forEach(function (t) { tags.appendChild(el('span', 'tag', '#' + t)); });
+        app.appendChild(tags);
+      }
+
+      var info = el('div', 'info-card');
+      info.appendChild(el('div', 'info-row', 'APP：' + (item.appName || '-')));
+      info.appendChild(el('div', 'info-row', '版本：' + (item.version || '-')));
+      info.appendChild(el('div', 'info-row', '大小：' + (item.size || '-')));
+      if (item.desc && item.desc.length) {
+        var descBox = el('div', 'info-row');
+        descBox.appendChild(el('div', 'label', '说明：'));
+        var dl = el('div', 'desc-list');
+        item.desc.forEach(function (d) { dl.appendChild(el('div', '', d)); });
+        descBox.appendChild(dl);
+        info.appendChild(descBox);
+      }
+      app.appendChild(info);
+
+      // 详情页截图：全部显示
+      if (item.screenshots && item.screenshots.length) {
+var shots = el('div', 'shots');
+        item.screenshots.forEach(function (src) { shots.appendChild(makeImg(src, item.appName || '')); });
+        app.appendChild(shots);
+      }
+
+      var dlCard = el('div', 'download-card');
+      dlCard.appendChild(el('h3', '', '资源下载'));
+      var row = el('div', 'download-row');
+      row.appendChild(el('span', 'download-name', item.appName || item.title));
+      row.appendChild(el('span', 'badge', '网盘'));
+      dlCard.appendChild(row);
+
+      var actions = el('div', 'download-actions');
+      if (item.download) {
+        var btn = document.createElement('a');
+        btn.className = 'btn-download';
+        btn.href = item.download;
+        btn.target = '_blank';
+        btn.rel = 'noopener';
+        btn.textContent = '⬇ 点我下载';
+        actions.appendChild(btn);
+      } else {
+        actions.appendChild(el('span', 'btn-download', '⬇ 点我下载'));
+      }
+      dlCard.appendChild(actions);
+      if (item.note) dlCard.appendChild(el('div', 'download-note', item.note));
+app.appendChild(dlCard);
+
+      var idx = articles.indexOf(item);
+      var pager = el('div', 'pager');
+      if (idx > 0) {
+        var prev = articles[idx - 1];
+        var prevA = el('a', '', '← 上一篇：' + prev.title);
+        prevA.href = 'javascript:;';
+        prevA.addEventListener('click', function () { renderDetail(prev.id); });
+        pager.appendChild(prevA);
+      } else {
+        pager.appendChild(el('span', 'disabled', '← 上一篇'));
+      }
+      if (idx < articles.length - 1) {
+        var next = articles[idx + 1];
+        var nextA = el('a', '', '下一篇：' + next.title + ' →');
+        nextA.href = 'javascript:;';
+        nextA.addEventListener('click', function () { renderDetail(next.id); });
+        pager.appendChild(nextA);
+      } else {
+        pager.appendChild(el('span', 'disabled', '下一篇 →'));
+      }
+      app.appendChild(pager);
+
+      app.appendChild(el('footer', '', '© 2026 少韵辰分享站 · 仅供学习交流'));
+    }
+
+    // ============================================================
+// 背景音乐播放器（单例，逻辑容错）
+    // - 没填音乐地址：不创建播放器
+    // - 浏览器禁止未交互自动播放：首次点击/触摸页面后再尝试播放，失败不报错
+    // - 音频加载出错：隐藏按钮
+    // ============================================================
+    function initMusic() {
+      if (!SITE.music || !SITE.music.url) return;
+
+      var audio = new Audio();
+      audio.src = SITE.music.url;
+      audio.loop = true;
+      audio.preload = 'auto';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'music-btn';
+      btn.textContent = '🎵';
+      btn.setAttribute('aria-label', SITE.music.title || '背景音乐');
+
+      function syncIcon() {
+        btn.textContent = audio.paused ? '🎵' : '⏸';
+        btn.classList.toggle('playing', !audio.paused);
+      }
+
+      btn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play().then(syncIcon).catch(function () {});
+        } else {
+          audio.pause();
+          syncIcon();
+        }
+      });
+
+      audio.addEventListener('play', syncIcon);
+      audio.addEventListener('pause', syncIcon);
+      audio.addEventListener('error', function () { btn.style.display = 'none'; });
+
+      // 首次交互后尝试自动播放（绕过浏览器自动播放限制）
+      function unlock() {
+        audio.play().then(syncIcon).catch(function () {});
+        document.removeEventListener('touchstart', unlock);
+        document.removeEventListener('click', unlock);
+      }
+      document.addEventListener('touchstart', unlock);
+      document.addEventListener('click', unlock);
+
+      document.body.appendChild(btn);
+    }
+
+    try {
+      renderList();
+      initMusic();
+    } catch (err) {
+      console.error('页面初始化失败:', err);
+    }
+  </script>
+</body>
+</html>
